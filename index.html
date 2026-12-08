@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday Jin</title>
+<meta name="claude:search" content="A mobile birthday surprise page: an orange gift box pops up, and tapping it bursts the lid open with confetti to reveal a framed party-hat birthday photo. Scrolling down shows a column of colourful wish cards from the team, each with a name, message and optional photo, ending with a team photo. Playful polka-dot styling with an upbeat party version of the birthday song. Also known as a digital birthday card, surprise gift page or group greeting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lilita+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: playful party, bright but tidy, like the polka-dot party hat in his photo
+   IDEA a gift on the table: an orange box he opens, his party photo inside, then the team's cards underneath
+   PICTURE the orange gift box first (full screen), then his party-hat photo in a white frame
+   COLOUR warm white ground with polka dots, orange #f28c28 leading, navy #1f2a5a ink, hat colours for avatars
+   TYPE Baloo 2 for display, Lilita One for the name and captions, Nunito for text
+   LAYOUT gift overlay full screen; then one phone-width column: title, photo, scroll hint, 9 wish cards, team footer */
+:root{color-scheme:light;--bg:#fffaf3;--ink:#1f2a5a;--or:#f28c28;--or2:#ffb35c;--orD:#c4620c;--muted:#5d6385;--line:rgba(31,42,90,.1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.6 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;background-color:var(--bg);background-image:radial-gradient(rgba(242,140,40,.16) 4px,transparent 4.5px),radial-gradient(rgba(58,158,232,.13) 3px,transparent 3.5px),radial-gradient(rgba(233,85,155,.12) 3px,transparent 3.5px);background-size:90px 90px,70px 70px,110px 110px;background-position:0 0,35px 40px,60px 15px}
+body.locked{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.wrap{max-width:520px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) max(40px,env(safe-area-inset-bottom))}
+/* gift overlay */
+.gift{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:24px;background:inherit;background-color:var(--bg);transition:opacity .6s ease .2s,visibility .6s .2s}
+.gift.gone{opacity:0;visibility:hidden}
+.gift h1{font:800 clamp(34px,10vw,46px)/1.05 "Baloo 2",sans-serif;margin:0 0 8px;text-wrap:balance}
+.gift h1 span{display:block;font:400 clamp(48px,14vw,64px)/1.15 "Lilita One","Baloo 2","Arial Black",sans-serif;color:var(--or);text-shadow:3px 3px 0 #ffd54a;letter-spacing:.01em}
+.gift p{font-weight:600}
+.gift p{margin:0;color:var(--muted);font-size:17px}
+.box{border:0;background:none;padding:0;width:min(72vw,300px);aspect-ratio:1;margin:16px auto 10px;display:block;animation:pop .8s cubic-bezier(.3,1.6,.5,1) .25s both}
+.box svg{width:100%;height:100%;overflow:visible}
+.box .body{transform-box:view-box;transform-origin:100px 185px;animation:wiggle 2.6s ease-in-out 1.4s infinite}
+@keyframes pop{from{transform:scale(0) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes wiggle{0%,70%,100%{transform:none}76%{transform:rotate(-6deg)}82%{transform:rotate(5deg)}88%{transform:rotate(-3deg)}94%{transform:rotate(2deg)}}
+.lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .6s .2s}
+.rays{opacity:0;transform-box:view-box;transform-origin:100px 100px}
+.opening .body{animation:shake .5s ease}
+.opened .lid{transform:translate(40px,-150px) rotate(40deg);opacity:0}
+.opened .rays{animation:rays 1s ease-out forwards}
+@keyframes shake{20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@keyframes rays{0%{opacity:0;transform:scale(.4)}40%{opacity:1}100%{opacity:0;transform:scale(2.3) rotate(40deg)}}
+.tap{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:99px;background:var(--or);color:#fff;font:600 17px "Baloo 2",sans-serif;box-shadow:0 8px 20px rgba(242,140,40,.35);border:0;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+/* hero */
+.hero{text-align:center;padding:max(70px,calc(env(safe-area-inset-top) + 60px)) 0 10px}
+.hero h2{margin:0;font:800 clamp(30px,9vw,40px)/1.1 "Baloo 2",sans-serif}
+.hero h2 b{display:block;font:400 clamp(84px,28vw,124px)/1.05 "Lilita One","Baloo 2","Arial Black",sans-serif;color:var(--or);text-shadow:5px 5px 0 #ffd54a;letter-spacing:.01em;margin-top:4px}
+.frame{position:relative;width:min(84vw,360px);margin:22px auto 0;background:#fff;padding:12px 12px 18px;border-radius:18px;box-shadow:0 18px 40px rgba(31,42,90,.16);transform:rotate(-2deg)}
+.frame img{display:block;width:100%;height:auto;aspect-ratio:853/1280;object-fit:cover;border-radius:10px}
+.frame figcaption{font:400 26px/1.25 "Lilita One","Baloo 2","Arial Black",sans-serif;color:var(--orD);margin-top:10px;letter-spacing:.01em}
+.revealed .hero h2,.revealed .frame,.revealed .scroll{animation:rise .8s cubic-bezier(.3,1.4,.5,1) both}
+.revealed .frame{animation-name:popin;animation-delay:.35s}
+.revealed .scroll{animation-delay:.9s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5) rotate(-12deg)}to{opacity:1;transform:rotate(-2deg)}}
+.dot{position:absolute;border-radius:50%}
+.scroll{display:flex;flex-direction:column;align-items:center;gap:2px;margin:30px auto 0;border:0;background:none;color:var(--muted);font-weight:500}
+.scroll svg{animation:down 1.4s ease-in-out infinite}
+@keyframes down{50%{transform:translateY(6px)}}
+/* wishes */
+.wishes{padding-top:46px;scroll-margin-top:16px}
+.wishes h3{margin:0;text-align:center;text-wrap:balance;font:800 clamp(32px,9.5vw,42px)/1.1 "Baloo 2",sans-serif}
+.wishes>p{text-align:center;color:var(--muted);margin:8px 0 26px;font:700 20px/1.35 "Baloo 2",sans-serif;color:var(--orD);text-wrap:balance}
+.list{display:flex;flex-direction:column;gap:18px}
+.card{background:#fff;border-radius:22px;padding:18px 18px 20px;box-shadow:0 2px 0 rgba(31,42,90,.04),0 10px 26px rgba(31,42,90,.09);position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;right:-18px;top:-18px;width:72px;height:72px;border-radius:50%;background:var(--c);opacity:.14}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.av{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 18px "Baloo 2",sans-serif;color:#fff;background:var(--c)}
+.who b{display:block;font:600 19px/1.2 "Baloo 2",sans-serif}
+.who small{color:var(--muted);font-size:13px}
+.card p{margin:0;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.card img{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin-top:14px;cursor:zoom-in;background:#f3efe8}
+/* footer */
+.end{margin-top:40px;text-align:center;background:#fff;color:var(--ink);border-radius:26px;padding:16px 16px 26px;box-shadow:0 2px 0 rgba(31,42,90,.04),0 14px 34px rgba(31,42,90,.12);border:2px solid #ffe2c2}
+.end img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;cursor:zoom-in}
+.end h4{font:800 clamp(26px,7.6vw,36px)/1.1 "Baloo 2",sans-serif;margin:18px 0 4px}
+.nw{white-space:nowrap;font-style:normal}
+.end h4 span{display:block;font:400 1.6em/1.1 "Lilita One","Baloo 2","Arial Black",sans-serif;text-shadow:4px 4px 0 #ffd54a;letter-spacing:.01em}
+.end h4 span{color:var(--or)}
+.end p{margin:0 0 18px;color:var(--muted);font-weight:600}
+.again{min-height:48px;padding:0 22px;border-radius:99px;border:0;background:var(--or);color:#fff;font:600 16px "Baloo 2",sans-serif}
+/* misc */
+.fab{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:15;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.94);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.lb{position:fixed;inset:0;z-index:25;background:rgba(15,18,40,.92);display:none;place-items:center;padding:16px}
+.lb.on{display:grid}
+.lb img{max-width:100%;max-height:100%;border-radius:12px}
+/* opening show */
+.box{position:relative}
+.glow{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,90,.8),rgba(255,160,60,.25) 55%,transparent);opacity:0;pointer-events:none;transition:opacity 1.4s ease-in,transform 1.4s ease-in}
+.charging .glow{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+.charging svg{transform:scale(1.14);transition:transform 1.5s cubic-bezier(.5,0,.9,.5)}
+.charging .body{animation:jit .09s linear infinite}
+@keyframes jit{0%,100%{transform:translate(-3px,0) rotate(-3deg)}50%{transform:translate(3px,-1px) rotate(3deg)}}
+.cnt{position:absolute;left:50%;top:46%;z-index:2;pointer-events:none;opacity:0;font:400 clamp(96px,32vw,150px)/1 "Lilita One","Baloo 2","Arial Black",sans-serif;color:#fff;text-shadow:5px 5px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
+.cnt.go{animation:cnt .5s ease-out both}
+@keyframes cnt{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
+.flash{position:fixed;inset:0;z-index:28;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff 0,#fff6d8 35%,rgba(255,220,150,0) 75%);animation:flash .7s ease-out forwards}
+@keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.bal{position:fixed;bottom:-150px;z-index:19;pointer-events:none;animation:balrise var(--d) cubic-bezier(.3,.1,.6,1) var(--w) forwards}
+@keyframes balrise{to{transform:translate(var(--dx),calc(-100vh - 240px)) rotate(var(--r))}}
+.jl{display:inline-block}
+.revealed .jl{animation:jump .7s cubic-bezier(.3,1.9,.5,1) both}
+@keyframes jump{from{opacity:0;transform:translateY(-60px) scale(.3) rotate(-20deg)}}
+.star{position:absolute;width:26px;height:26px;pointer-events:none;opacity:0;z-index:1}
+.revealed .star{animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(25deg)}}
+canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cnt,.flash,.bal{display:none}.revealed .jl{animation:none}.revealed .star{animation:none;opacity:1}.box,.box .body,.tap,.scroll svg,.revealed .hero h2,.revealed .frame,.revealed .scroll{animation:none}.frame{transform:rotate(-2deg)}}
+</style>
+</head>
+<body class="locked">
+
+<div class="gift" id="gift">
+  <div>
+    <h1>Jin, you have a <span>surprise!</span></h1>
+    <p>From the HeBE Cambodia team. We hope you enjoy it!</p>
+    <button class="box" id="box" aria-label="Open the gift box">
+      <span class="glow"></span>
+      <svg viewBox="0 0 200 200">
+        <g class="rays" stroke="#ffb35c" stroke-width="6" stroke-linecap="round">
+          <path d="M100 10v28M100 162v28M10 100h28M162 100h28M36 36l20 20M144 144l20 20M164 36l-20 20M56 144l-20 20"/>
+        </g>
+        <g class="body">
+          <ellipse cx="100" cy="190" rx="70" ry="7" fill="#1f2a5a" opacity=".1"/>
+          <rect x="40" y="96" width="120" height="90" rx="9" fill="#f28c28"/>
+          <rect x="118" y="96" width="42" height="90" rx="0" fill="#000" opacity=".08"/>
+          <rect x="40" y="96" width="120" height="12" fill="#000" opacity=".1"/>
+          <g fill="#fff" opacity=".85"><circle cx="58" cy="124" r="5"/><circle cx="76" cy="160" r="4"/><circle cx="62" cy="172" r="3"/><circle cx="132" cy="126" r="4"/><circle cx="146" cy="158" r="5"/><circle cx="124" cy="172" r="3"/></g>
+          <rect x="92" y="96" width="16" height="90" fill="#fff6e8"/>
+          <g class="lid">
+            <path d="M100 74 C78 46 54 56 66 70 C74 80 92 76 100 74Z" fill="#e8433a"/>
+            <path d="M100 74 C122 46 146 56 134 70 C126 80 108 76 100 74Z" fill="#e8433a"/>
+            <path d="M100 74 C86 58 70 60 74 68" fill="none" stroke="#b92d26" stroke-width="2"/>
+            <rect x="32" y="72" width="136" height="28" rx="7" fill="#ffa04a"/>
+            <rect x="34" y="74" width="132" height="5" rx="2.5" fill="#fff" opacity=".4"/>
+            <rect x="92" y="72" width="16" height="28" fill="#fff6e8"/>
+            <circle cx="100" cy="73" r="8" fill="#e8433a"/>
+          </g>
+        </g>
+      </svg>
+      <span class="cnt" id="cnt" aria-hidden="true"></span>
+    </button>
+    <button class="tap" id="tap" tabindex="-1" aria-hidden="true">Tap the gift box</button>
+  </div>
+</div>
+
+<button class="fab" id="fab" aria-label="Turn music on" hidden></button>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>Happy <i class="nw">Pre-Birthday,</i> <b><span class="jl" style="animation-delay:.55s">J</span><span class="jl" style="animation-delay:.67s">i</span><span class="jl" style="animation-delay:.79s">n</span><span class="jl" style="animation-delay:.91s">!</span></b></h2>
+    <figure class="frame">
+      <svg class="star" style="left:-16px;top:10%;animation-delay:0s" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0l2.6 7.4L20 10l-7.4 2.6L10 20l-2.6-7.4L0 10l7.4-2.6z" fill="#f6c33b"/></svg>
+      <svg class="star" style="right:-18px;top:30%;animation-delay:0.4s" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0l2.6 7.4L20 10l-7.4 2.6L10 20l-2.6-7.4L0 10l7.4-2.6z" fill="#f6c33b"/></svg>
+      <svg class="star" style="right:-12px;bottom:18%;animation-delay:0.8s" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0l2.6 7.4L20 10l-7.4 2.6L10 20l-2.6-7.4L0 10l7.4-2.6z" fill="#f6c33b"/></svg>
+      <svg class="star" style="left:-18px;bottom:34%;animation-delay:1.2s" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0l2.6 7.4L20 10l-7.4 2.6L10 20l-2.6-7.4L0 10l7.4-2.6z" fill="#f6c33b"/></svg>
+      <span class="dot" style="width:22px;height:22px;background:#e8433a;left:-10px;top:30px"></span>
+      <span class="dot" style="width:14px;height:14px;background:#3a9ee8;right:-6px;top:90px"></span>
+      <span class="dot" style="width:18px;height:18px;background:#f6c33b;right:-10px;bottom:70px"></span>
+      <span class="dot" style="width:12px;height:12px;background:#5fb760;left:-6px;bottom:120px"></span>
+      <img src="images/jin-party.webp" alt="Jin in a polka-dot party hat, smiling" width="853" height="1280" id="hero">
+      <figcaption>Our Amazing Boss</figcaption>
+    </figure>
+    <button class="scroll" id="toWishes"><span>Scroll down for <span class="nW">9</span> wishes from your team</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </section>
+
+  <section class="wishes" id="wishes">
+    <h3>We think you've got it all in life,</h3>
+    <p>so here are our HeBE Cambodia team's wishes for you</p>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="end">
+    <img src="images/team.webp" alt="The team at dinner on a rooftop" id="teamImg">
+    <h4>Happy <i class="nw">Pre-Birthday,</i> <span>Jin!</span></h4>
+    <p>With love and respect from the HeBE Cambodia team</p>
+    <button class="again" id="again">Open the gift again</button>
+  </section>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><img alt=""></div>
+
+<script>
+{
+/* ================= EDIT HERE =================
+   One entry per teammate, in the order they should appear.
+   photo is optional: put the file in the images folder and add  "photo":"images/name.jpg".
+   Real wishes (8 of 9 so far). */
+const WISHES = [
+  {"name": "Ninha", "text": "Happy birthday, boss! Stay young, stay rich, and keep spoiling us 🌟"},
+  {"name": "Rith", "text": "Happy Birthday, Our Amazing Big Boss 🎂❤️\n\nWishing you endless happiness, good health, success, and prosperity. 🌟🙏 Thank you for being more than just a boss — for being a great leader, mentor, and inspiration to all of us at HeBE. ❤️🤝\n\nMay all your dreams come true, and may HeBE continue growing bigger and stronger under your leadership. 🚀🏆 Keep shining, keep winning, and don’t forget to enjoy life beyond work! 😂🎉\n\nStay young, stay awesome, and keep leading us to the top! 🔥💪 We are lucky to be part of your journey. ❤️🥂"},
+  {"name": "Mony", "text": "Dear Jin,\n\nWishing you good health, happiness, and continued success in all your work. Please take good care of yourself. May you and your family always be blessed with love, joy, and happiness. Wishing you all the best always! 💗"},
+  {"name": "Sky", "text": "Wishing you good health, happiness, endless success, and prosperity. Happy Birthday, Boss! 🎂"},
+  {"name": "Mey", "text": "Happy early birthday, Bong 🎂 May your special day be filled with happiness, good health, and continued success. I hope you get some time to relax and enjoy yourself. Have a wonderful celebration ahead! ✨"},
+  {"name": "Kimlang", "text": "Officially kicking off the birthday hype early! 🎂🚨🎉 Happy pre-birthday, Jin! Wishing you a day packed with way too much good food, immaculate vibes, and zero work stress! 😎🫶🏻 Thank you for being an awesome boss 🧏🏻‍♀️💛"},
+  {"name": "Neat", "text": "Happy Pre-Birthday, Jin! 🎂\n\nThank you for everything you’ve done for the team. Your understanding, advice, and guidance mean so much to us. We will always remember and be grateful for all the support and encouragement you’ve given us.\n\nAs your birthday approaches, we hope it brings you one step closer to achieving your dream of becoming a billionaire! I truly believe you’ll make it happen because of the hard work, dedication, and effort you put in every single day. But along the way, please don’t forget to take care of yourself and enjoy life, too. Your health and happiness matter just as much as your success.\n\nWishing you good health, endless happiness, and continued success in everything you set out to achieve. May all your dreams come true!"},
+  {"name": "Chet", "text": "Happy birthday, Bong!\nWishing you all the best, and may you become even richer, both in wealth and in life ✨🙆‍♂️"}
+];
+/* ============================================ */
+
+const N = WISHES.length;
+document.querySelectorAll(".nW").forEach(e => e.textContent = N);
+const COLORS = ["#f28c28","#3a9ee8","#e9559b","#5fb760","#e8433a","#8a63d2","#f2b01e","#19a7a0","#d9572b"];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 120) : ms));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const initials = n => n.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+
+/* wish cards */
+WISHES.forEach((w, i) => {
+  const c = el("article", "card"), who = el("div", "who"), d = el("div");
+  c.style.setProperty("--c", COLORS[i % COLORS.length]);
+  d.append(el("b", null, w.name), el("small", null, `Wish ${i + 1} of ${N}`));
+  who.append(el("div", "av", initials(w.name)), d);
+  c.append(who, el("p", null, w.text));
+  if (w.photo) { const im = el("img"); im.src = w.photo; im.alt = `Photo from ${w.name}`; im.addEventListener("click", () => showPhoto(im.src, im.alt)); c.append(im); }
+  $("list").append(c);
+});
+
+/* gift */
+const gift = $("gift"), box = $("box");
+let opening = false;
+const cnt = $("cnt");
+function count(n) { cnt.textContent = n; cnt.classList.remove("go"); void cnt.offsetWidth; cnt.classList.add("go"); }
+function flash() { if (reduce) return; const f = el("div", "flash"); document.body.append(f); setTimeout(() => f.remove(), 800); }
+function cannon(side) { confetti(side < 0 ? 0 : innerWidth, innerHeight, 110, 1.1, side < 0 ? 1 : -1); }
+function balloons(n) {
+  if (reduce) return;
+  const cols = ["#f28c28","#e8433a","#3a9ee8","#f6c33b","#5fb760","#e9559b"];
+  for (let i = 0; i < n; i++) {
+    const b = el("div", "bal"), w = 38 + Math.random() * 30, c = cols[i % cols.length];
+    b.style.cssText = `left:${Math.random() * 90}%;width:${w}px;--d:${5 + Math.random() * 3}s;--w:${Math.random() * 1.6}s;--dx:${(Math.random() - .5) * 120}px;--r:${(Math.random() - .5) * 30}deg`;
+    b.innerHTML = `<svg viewBox="0 0 40 90" width="100%"><path d="M20 50 Q14 68 22 90" fill="none" stroke="#9aa0bf" stroke-width="1.2"/><ellipse cx="20" cy="24" rx="17" ry="22" fill="${c}"/><ellipse cx="13" cy="15" rx="4" ry="7" fill="#fff" opacity=".45" transform="rotate(-20 13 15)"/><path d="M17 45h6l-3 6z" fill="${c}"/></svg>`;
+    b.addEventListener("animationend", () => b.remove());
+    document.body.append(b);
+  }
+}
+async function openGift() {
+  if (opening) return; opening = true;
+  const snd = !muted && initAudio();
+  $("tap").textContent = "Get ready…";
+  if (!reduce) {
+    if (snd) drumroll(ctx.currentTime + .05, 1.5);
+    box.classList.add("charging");
+    for (const n of ["3", "2", "1"]) { count(n); await sleep(500); }
+    box.classList.remove("charging");
+  }
+  if (snd) { boom(ctx.currentTime + .01); startSong(1.4); }
+  try { if (navigator.vibrate) navigator.vibrate([90, 60, 200]); } catch (e) {}
+  flash(); box.classList.add("opened");
+  const r = box.getBoundingClientRect();
+  confetti(r.left + r.width / 2, r.top + r.height * .45, 240, 1.3);
+  cannon(-1); cannon(1);
+  await sleep(750);
+  window.scrollTo(0, 0);
+  document.body.classList.remove("locked"); document.body.classList.add("revealed");
+  gift.classList.add("gone"); $("fab").hidden = false;
+  balloons(14);
+  setTimeout(() => { cannon(-1); cannon(1); }, 700);
+  setTimeout(() => confetti(innerWidth / 2, innerHeight * .2, 120, .9), 1300);
+}
+box.addEventListener("click", openGift);
+$("tap").addEventListener("click", openGift);
+$("again").addEventListener("click", () => {
+  window.scrollTo(0, 0);
+  document.body.classList.remove("revealed"); document.body.classList.add("locked");
+  box.classList.remove("opened"); box.style.animation = "none"; box.offsetWidth; box.style.animation = "";
+  box.classList.remove("charging"); $("tap").textContent = "Tap the gift box";
+  gift.classList.remove("gone"); opening = false;
+});
+$("toWishes").addEventListener("click", () => $("wishes").scrollIntoView({behavior: reduce ? "auto" : "smooth"}));
+
+/* photo viewer */
+const lb = $("lb");
+function showPhoto(src, alt) { const im = lb.querySelector("img"); im.src = src; im.alt = alt; lb.classList.add("on"); }
+lb.addEventListener("click", () => lb.classList.remove("on"));
+addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("on"); });
+$("hero").addEventListener("click", e => showPhoto(e.target.src, e.target.alt));
+$("teamImg").addEventListener("click", e => showPhoto(e.target.src, e.target.alt));
+
+/* music: Happy Birthday (public-domain melody) as an upbeat party arrangement —
+   bouncy lead, oom-pah-pah bass, kick, claps and hi-hats, a "ta-da" at the end
+   of each round, and a key change every other round */
+const NOTE = (n, k = 0) => { const m = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}; return 440 * 2 ** ((m[n[0]] + 12 * (+n[1] + 1) - 69 + k) / 12); };
+const MEL = [["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",1],["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]];
+const CH = [["C3","E3","G3"],["G2","B2","F3"],["G2","B2","F3"],["C3","E3","G3"],["C3","E3","G3"],["F2","A2","C3"],["C3","E3","G3"],["C3","E3","G3"]];
+const BEAT = 0.34, LOOP = 28;
+let ctx = null, master = null, muted = false, noise = null, round = 0;
+function env(g, t, a, peak, dur, rel) {
+  const h = t + Math.max(a, dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.setValueAtTime(peak, h); g.gain.exponentialRampToValueAtTime(0.0001, h + rel);
+}
+function osc(type, f, t, dur, peak, rel = .08, cutoff = 0) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f;
+  let n = o;
+  if (cutoff) { const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = cutoff; o.connect(fl); n = fl; }
+  n.connect(g).connect(master); env(g, t, .01, peak, dur, rel);
+  o.start(t); o.stop(t + dur + rel + .05);
+}
+function hit(t, type, freq, peak, dur, q = 1) {
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = noise; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  s.connect(f).connect(g).connect(master); env(g, t, .002, peak, .005, dur);
+  s.start(t); s.stop(t + dur + .05);
+}
+function kick(t) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
+  o.connect(g).connect(master); env(g, t, .003, .7, .01, .25); o.start(t); o.stop(t + .35);
+}
+const hat = (t, v) => hit(t, "highpass", 7500, v, .05);
+const clap = t => { for (const d of [0, .012, .024]) hit(t + d, "bandpass", 1600, .2, .08, 1.2); };
+const snare = (t, v) => hit(t, "bandpass", 2200, v, .12, .8);
+const crash = t => hit(t, "highpass", 5000, .16, 1.4);
+function playLoop(t0) {
+  const k = round++ % 2 ? 2 : 0, B = BEAT;
+  let t = t0;
+  for (const [n, d] of MEL) {
+    const f = NOTE(n, k);
+    osc("square", f, t, d * B * .8, .07, .08, 2600);
+    osc("triangle", f, t, d * B * .8, .14, .1);
+    osc("sine", f * 2, t, .08, .03, .15);
+    t += d * B;
+  }
+  CH.forEach((ch, i) => {
+    const bt = t0 + (1 + i * 3) * B;
+    osc("triangle", NOTE(ch[0], k), bt, B * .9, .3, .08); kick(bt);
+    for (const s of [1, 2]) { ch.forEach(n => osc("square", NOTE(n, k + 12), bt + s * B, B * .25, .025, .05, 1800)); clap(bt + s * B); }
+  });
+  for (let h = 0; h < 25; h += .5) hat(t0 + h * B, h % 1 ? .035 : .06);
+  const td = t0 + 25 * B;
+  ["C4","E4","G4","C5"].forEach(n => osc("sawtooth", NOTE(n, k), td, B * 1.2, .05, .4, 3000));
+  kick(td); crash(td);
+  [26, 26.5, 27, 27.25, 27.5, 27.75].forEach((b, i) => snare(t0 + b * B, .12 + i * .03));
+  const nx = t0 + LOOP * B;
+  setTimeout(() => playLoop(nx), (nx - ctx.currentTime - 1) * 1000);
+}
+function initAudio() {
+  if (ctx) return true;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0.6; master.connect(comp);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    ctx.resume(); return true;
+  } catch (e) { ctx = null; return false; }
+}
+let songOn = false;
+function startSong(delay) { if (songOn || !ctx) return; songOn = true; playLoop(ctx.currentTime + delay); musicUI(); }
+function ensureMusic() { if (!muted && initAudio()) startSong(0.15); }
+/* sound effects for the gift: a speeding-up drum roll with a rising whoosh, then a "ta-daa!" */
+function drumroll(t, dur) {
+  for (let x = 0; x < dur;) { const p = x / dur; snare(t + x, .05 + p * .22); x += .1 - p * .07; }
+  const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+  o.type = "sawtooth"; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(1400, t + dur);
+  f.type = "lowpass"; f.frequency.value = 2200; o.connect(f).connect(g).connect(master);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.06, t + dur); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .05);
+  o.start(t); o.stop(t + dur + .1);
+}
+function boom(t) {
+  kick(t); crash(t); hit(t, "bandpass", 900, .5, .15, .7);
+  ["C5","E5","G5"].forEach(n => osc("square", NOTE(n), t + .02, .1, .06, .05, 3000));
+  ["C5","E5","G5","C6"].forEach(n => osc("sawtooth", NOTE(n), t + .2, .9, .055, .5, 3200));
+  kick(t + .2);
+}
+const NOTE_SVG = '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>';
+function musicUI() {
+  const on = ctx && !muted;
+  $("fab").innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${NOTE_SVG}${on ? "" : '<path d="M3 3l18 18"/>'}</svg>`;
+  $("fab").setAttribute("aria-label", on ? "Turn music off" : "Turn music on");
+}
+$("fab").addEventListener("click", () => {
+  if (!songOn) { muted = false; ensureMusic(); return; }
+  muted = !muted; muted ? ctx.suspend() : ctx.resume(); musicUI();
+});
+musicUI();
+
+/* confetti */
+function confetti(ox, oy, count, power, dir = 0) {
+  if (reduce) return;
+  const c = el("canvas", "fx"); document.body.append(c);
+  const x = c.getContext("2d"), dpr = devicePixelRatio || 1;
+  const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+  const cols = ["#f28c28","#e8433a","#3a9ee8","#f6c33b","#5fb760","#e9559b","#ffffff"];
+  const P = Array.from({length: count}, () => ({x: ox * dpr, y: oy * dpr, vx: (dir ? dir * (6 + Math.random() * 14) : (Math.random() - .5) * 22) * power * dpr, vy: (dir ? -Math.random() * 12 - 12 : -Math.random() * 16 - 4) * power * dpr, r: (3 + Math.random() * 4) * dpr, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[Math.floor(Math.random() * cols.length)], round: Math.random() < .35}));
+  const end = performance.now() + 4500;
+  (function f(now) {
+    x.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.vy += .45 * dpr; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c;
+      if (p.round) { x.beginPath(); x.arc(0, 0, p.r * .7, 0, 7); x.fill(); } else x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      x.restore();
+    }
+    now < end ? requestAnimationFrame(f) : c.remove();
+  })(performance.now());
+}
+}
+</script>
+</body>
+</html>
